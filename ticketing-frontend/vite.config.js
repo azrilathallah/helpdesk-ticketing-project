@@ -8,6 +8,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   base: '/ticketing/',
   server: {
+    allowedHosts: ['qas-ibsapps.ibsmulti.com', '172.19.8.110'],
     watch: process.env.CHOKIDAR_USEPOLLING === 'true'
       ? { usePolling: true, interval: 500 }
       : undefined,

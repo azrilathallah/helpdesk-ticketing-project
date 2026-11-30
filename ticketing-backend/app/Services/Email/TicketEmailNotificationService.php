@@ -67,12 +67,15 @@ class TicketEmailNotificationService
             );
 
             $content = $this->buildContent($submission, $event, $intendedRole, $actor);
+            $targetPage = $this->resolveTargetPage($submission);
 
             $htmlBody = view('emails.ticket-notification', [
                 'appName' => self::APP_NAME,
                 'subjectLine' => $content['subject'],
                 'recipientName' => $recipientName,
                 'introMessage' => $content['intro'],
+                'actionUrl' => $targetPage['url'],
+                'actionPageLabel' => $targetPage['label'],
                 'statusLabel' => $this->statusLabel($submission->status, $intendedRole),
                 'submission' => $submission,
                 'notes' => $notes,
@@ -261,14 +264,14 @@ class TicketEmailNotificationService
 
         if ($event === 'resolved') {
             return [
-                'subject' => '[HELPDESK] - Ticket Resolved',
+                'subject' => '[HELPDESK] Ticket Resolved',
                 'intro' => "Your ticket {$number} has been resolved by {$actorName}.",
             ];
         }
 
         if ($event === 'rejected') {
             return [
-                'subject' => '[HELPDESK] - Ticket Rejected',
+                'subject' => '[HELPDESK] Ticket Rejected',
                 'intro' => "Your ticket {$number} has been rejected by {$actorName}. Please review the rejection reason below.",
             ];
         }
@@ -282,40 +285,40 @@ class TicketEmailNotificationService
             };
 
             return [
-                'subject' => '[HELPDESK] - Revision Required',
+                'subject' => '[HELPDESK] Revision Required',
                 'intro' => $intro,
             ];
         }
 
         if ($event === 'cr_submitted') {
             return [
-                'subject' => '[HELPDESK] - Change Request Approval',
+                'subject' => '[HELPDESK] Change Request Approval',
                 'intro' => "{$actorName} has submitted a Change Request Form for ticket {$number}. Please review and approve it so the request can proceed.",
             ];
         }
 
         if ($event === 'module_assigned') {
             return [
-                'subject' => '[HELPDESK] - Ticket Assigned',
+                'subject' => '[HELPDESK] Ticket Assigned',
                 'intro' => "Ticket {$number} has been assigned to your module by {$actorName}. Please review and process this ticket.",
             ];
         }
 
         return match ($nextRole) {
             Approver::ROLE_ACCOUNTING_STAFF => [
-                'subject' => '[HELPDESK] - Accounting Data Required',
+                'subject' => '[HELPDESK] Accounting Data Required',
                 'intro' => "Ticket {$number} requires your action. Please complete and submit the Accounting data so the request can proceed to the next approval stage.",
             ],
             Approver::ROLE_TAX_STAFF => [
-                'subject' => '[HELPDESK] - Tax Data Required',
+                'subject' => '[HELPDESK] Tax Data Required',
                 'intro' => "Ticket {$number} requires your action. Please complete and submit the Tax data so the request can proceed to the next approval stage.",
             ],
             Approver::ROLE_PIC => [
-                'subject' => '[HELPDESK] - Action Required',
+                'subject' => '[HELPDESK] Action Required',
                 'intro' => "Ticket {$number} is ready for processing. Please review and resolve this ticket in the system.",
             ],
             default => [
-                'subject' => '[HELPDESK] - Approval Request',
+                'subject' => '[HELPDESK] Approval Request',
                 'intro' => $event === 'resubmitted'
                     ? "Ticket {$number} has been revised and resubmitted by {$actorName}. Please review and approve this request."
                     : "Ticket {$number} requires your approval. Please review the details below and approve or return this request in the system.",
@@ -362,5 +365,32 @@ class TicketEmailNotificationService
                 default => ucwords(strtolower(str_replace('_', ' ', $status))),
             },
         };
+    }
+
+    /**
+     * @return array{url: string, label: string}
+     */
+    private function resolveTargetPage(Submission $submission): array
+    {
+        $baseUrl = rtrim(
+            request()?->getSchemeAndHttpHost() ?: (string) config('app.url', 'http://localhost'),
+            '/'
+        );
+
+        if (in_array($submission->status, [
+            Submission::STATUS_TICKET_SOLVED,
+            Submission::STATUS_TICKET_REJECTED,
+            Submission::STATUS_REVISION_REQUESTOR,
+        ], true)) {
+            return [
+                'url' => $baseUrl . '/ticketing/submission',
+                'label' => 'submission list',
+            ];
+        }
+
+        return [
+            'url' => $baseUrl . '/ticketing/approval',
+            'label' => 'approval list',
+        ];
     }
 }
