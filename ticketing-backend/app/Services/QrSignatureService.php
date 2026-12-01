@@ -40,13 +40,14 @@ class QrSignatureService
         }
 
         $relativeSignedPath = URL::signedRoute('signature.verify', $params, absolute: false);
+        $frontendSignedPath = preg_replace('#^/api(?=/ticketing/)#', '', $relativeSignedPath) ?? $relativeSignedPath;
 
         $baseUrl = trim((string) config('app.qr_verify_url', ''));
         if ($baseUrl === '') {
             $baseUrl = request()?->getSchemeAndHttpHost() ?: (string) config('app.url', '');
         }
 
-        return rtrim($baseUrl, '/') . $relativeSignedPath;
+        return rtrim($baseUrl, '/') . $frontendSignedPath;
     }
 
     private function generateDataUri(string $url, int $size = 360): string

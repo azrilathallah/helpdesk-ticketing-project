@@ -19,6 +19,9 @@ const ChangeRequestFormPage = lazy(() => import("../pages/ticket/sap/ChangeReque
 
 const SubmissionPage = lazy(() => import("../pages/submission/SubmissionPage"));
 const ApprovalPage = lazy(() => import("../pages/approval/ApprovalPage"));
+const SignatureVerificationPage = lazy(
+  () => import("../pages/signature/SignatureVerificationPage")
+);
 
 function PageFallback() {
   return (
@@ -33,6 +36,10 @@ export default function AppRoutes() {
     <Suspense fallback={<PageFallback />}>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route
+          path="/verify-signature/:submission/:role"
+          element={<SignatureVerificationPage />}
+        />
         <Route
           element={
             <ProtectedRoute>

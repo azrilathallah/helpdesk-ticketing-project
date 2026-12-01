@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\SubmissionController;
 use App\Http\Controllers\Api\ApprovalController;
 use App\Http\Controllers\Api\ChoiceOptionController;
+use App\Http\Controllers\SignatureVerificationController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -13,6 +14,8 @@ Route::get('/user', function (Request $request) {
 
 // Public routes
 Route::post('/login', [AuthController::class, 'login']);
+Route::get('/verify-signature/{submission}/{role}', [SignatureVerificationController::class, 'show'])
+    ->name('signature.verify');
 
 // Protected routes
 Route::middleware('auth:sanctum')->group(function () {
