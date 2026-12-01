@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { showNotification } from "../../../utils/notification";
+import { showConfirmation, showNotification } from "../../../utils/notification";
 
 import { approvalApi } from "../../../api/approval";
 import { getUserValue } from "../../../config/UserValue";
@@ -113,6 +113,16 @@ export default function ChangeRequestFormPage() {
 
   const submitCrWithModule = async (moduleToUse = "") => {
     if (!submission || !canEdit || submitting) return;
+
+    const confirmed = await showConfirmation({
+      icon: "question",
+      title: "Submit Change Request?",
+      text: "Are you sure you want to submit this Change Request Form?",
+      confirmButtonText: "Yes, Submit",
+      cancelButtonText: "Cancel",
+    });
+
+    if (!confirmed) return;
 
     try {
       setSubmitting(true);

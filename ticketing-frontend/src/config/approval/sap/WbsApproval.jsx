@@ -1,4 +1,4 @@
-import { showNotification } from "../../../utils/notification";
+import { showConfirmation, showNotification } from "../../../utils/notification";
 
 /* =========================================================
    WBS APPROVAL CONFIGURATION
@@ -64,6 +64,16 @@ export function createWbsActions(context) {
             setActionError(result.error);
             return;
           }
+
+          const confirmed = await showConfirmation({
+            icon: "question",
+            title: "Resolve Request?",
+            text: `Are you sure you want to resolve request ${submission.number}?`,
+            confirmButtonText: "Yes, Resolve",
+            cancelButtonText: "Cancel",
+          });
+
+          if (!confirmed) return;
 
           response = await approvalApi.resolve(submission.id, {
             type: "wbs",

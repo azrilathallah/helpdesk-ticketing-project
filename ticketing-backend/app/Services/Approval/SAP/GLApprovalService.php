@@ -160,8 +160,11 @@ class GLApprovalService
             ], 422);
 
         $request->validate(
-            ['notes' => 'required|string|max:1000'],
-            ['notes.required' => 'Reason for rejection is required.']
+            ['notes' => 'required|string|min:3|max:1000'],
+            [
+                'notes.required' => 'Reason for rejection is required.',
+                'notes.min' => 'Reason for rejection must be at least 3 characters.',
+            ]
         );
 
         DB::transaction(function () use ($request, $submission) {
@@ -187,8 +190,11 @@ class GLApprovalService
     public function revise(Request $request, Submission $submission)
     {
         $request->validate(
-            ['notes' => 'required|string|min:1|max:1000'],
-            ['notes.required' => 'Revision notes is required.']
+            ['notes' => 'required|string|min:3|max:1000'],
+            [
+                'notes.required' => 'Revision notes is required.',
+                'notes.min' => 'Revision notes must be at least 3 characters.',
+            ]
         );
 
         $flowMap = [

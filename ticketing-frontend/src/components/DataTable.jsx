@@ -354,7 +354,7 @@ export default function DataTable({
           </div>
         )}
 
-        {!error && filteredSubmissions.length > 0 && (
+        {!loading && !error && filteredSubmissions.length > 0 && (
           <>
             {/* Desktop Table */}
             <div className="hidden overflow-x-auto md:block">

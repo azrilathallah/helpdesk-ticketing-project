@@ -16,6 +16,7 @@ import {
   AlertCircle,
   Hash,
   User,
+  RefreshCw,
 } from "lucide-react";
 import StatusBadge from "../../components/StatusBadge";
 
@@ -273,6 +274,16 @@ function SubmissionList() {
             View and manage all requests that you have created.
           </p>
         </div>
+
+        <button
+          type="button"
+          onClick={loadSubmissions}
+          disabled={loading}
+          className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60 sm:self-auto sm:text-sm"
+        >
+          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+          {loading ? "Refreshing..." : "Refresh"}
+        </button>
       </header>
 
       {/* Summary Cards */}

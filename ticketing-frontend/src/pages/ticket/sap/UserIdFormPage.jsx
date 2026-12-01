@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { showNotification } from "../../../utils/notification";
+import { showConfirmation, showNotification } from "../../../utils/notification";
 
 import { useAuth } from "../../../context/AuthContext";
 import { submissionApi } from "../../../api/submission";
@@ -141,9 +141,35 @@ export default function UserIdFormPage() {
       }
     }
 
+    const confirmed = await showConfirmation({
+      icon: "question",
+      title:
+        mode === "submit"
+          ? submissionId
+            ? "Resubmit Request?"
+            : "Submit Request?"
+          : "Save as Draft?",
+      text:
+        mode === "submit"
+          ? "Are you sure you want to submit this request?"
+          : "Are you sure you want to save this request as draft?",
+      confirmButtonText:
+        mode === "submit" ? "Yes, Submit" : "Yes, Save as Draft",
+      cancelButtonText: "Cancel",
+    });
+
+    if (!confirmed) {
+      return;
+    }
+
     setSubmitMode(mode);
 
     try {
+      const normalizedNotes = (formData.notes || []).map((row) => ({
+        ...row,
+        validTo: row.validFrom && !row.validTo ? "9999-12-31" : row.validTo,
+      }));
+
       const payload = {
         type: "SAP",
         category: "Master Data",
@@ -152,6 +178,7 @@ export default function UserIdFormPage() {
         status: mode === "submit" ? "SUBMITTED" : "DRAFT",
         form_data: {
           ...formData,
+          notes: normalizedNotes,
         },
       };
 
@@ -187,7 +214,7 @@ export default function UserIdFormPage() {
         return;
       }
 
-      if (saved?.status === "DRAFT") {
+      if (["DRAFT", "REVISION_REQUESTOR"].includes(saved?.status)) {
         showNotification({
           icon: "success",
           title: "Saved",

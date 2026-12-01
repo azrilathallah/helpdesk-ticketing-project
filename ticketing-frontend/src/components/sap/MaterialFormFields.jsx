@@ -128,7 +128,16 @@ export default function MaterialFormFields({
           label="Request Type"
           groupKey="material_request_type"
           value={form.requestType}
-          onChange={(value) => update("requestType", value)}
+          onChange={(value) => {
+            setFormData?.((previous) => ({
+              ...previous,
+              requestType: value,
+              ...(value === "New" ? { materialCode: "" } : {}),
+            }));
+            if (value === "New") {
+              onMaterialCodeChange?.("");
+            }
+          }}
           required={isCreateMode}
           disabled={!editable("requestType")}
         />

@@ -29,6 +29,7 @@ import {
   User,
   X,
   Download,
+  RefreshCw,
 } from "lucide-react";
 import { downloadAttachment } from "../../utils/attachment";
 import StatusBadge from "../../components/StatusBadge";
@@ -225,6 +226,16 @@ function ApprovalList() {
             View and process requests that require your approval.
           </p>
         </div>
+
+        <button
+          type="button"
+          onClick={loadApprovals}
+          disabled={loading}
+          className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60 sm:self-auto sm:text-sm"
+        >
+          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+          {loading ? "Refreshing..." : "Refresh"}
+        </button>
       </header>
 
       {/* Summary Cards */}
@@ -460,8 +471,17 @@ function ApprovalDetailPage({ id }) {
   const handleConfirmReject = async () => {
     if (!submission || processing) return;
 
-    if (!rejectNotes.trim()) {
-      setRejectError("Notes / Reason for rejection is required");
+    const trimmedNotes = rejectNotes.trim();
+
+    if (!trimmedNotes) {
+      setRejectError("Notes / Reason for rejection is required.");
+      return;
+    }
+
+    if (trimmedNotes.length < 3) {
+      setRejectError(
+        "Notes / Reason for rejection must be at least 3 characters.",
+      );
       return;
     }
 
@@ -471,7 +491,7 @@ function ApprovalDetailPage({ id }) {
 
       const response = await approvalApi.reject(
         submission.id,
-        rejectNotes.trim(),
+        trimmedNotes,
       );
 
       showNotification({
@@ -508,8 +528,15 @@ function ApprovalDetailPage({ id }) {
   const handleConfirmRevision = async () => {
     if (!submission || processing) return;
 
-    if (!revisionNotes.trim()) {
-      setRevisionError("Revision notes is required");
+    const trimmedNotes = revisionNotes.trim();
+
+    if (!trimmedNotes) {
+      setRevisionError("Revision notes is required.");
+      return;
+    }
+
+    if (trimmedNotes.length < 3) {
+      setRevisionError("Revision notes must be at least 3 characters.");
       return;
     }
 
@@ -519,7 +546,7 @@ function ApprovalDetailPage({ id }) {
 
       const response = await approvalApi.revise(
         submission.id,
-        revisionNotes.trim(),
+        trimmedNotes,
       );
 
       showNotification({
@@ -1100,8 +1127,11 @@ function ApprovalDetailPage({ id }) {
               <TextareaField
                 label="Notes / Reason for rejection"
                 value={rejectNotes}
-                onChange={(event) => setRejectNotes(event.target.value)}
-                placeholder="Write the reason for the rejection..."
+                onChange={(event) => {
+                  setRejectNotes(event.target.value);
+                  if (rejectError) setRejectError("");
+                }}
+                placeholder="Write the reason for the rejection (min. 3 characters)..."
                 disabled={processing}
                 error={rejectError}
               />
@@ -1181,8 +1211,11 @@ function ApprovalDetailPage({ id }) {
               <TextareaField
                 label="Revision notes"
                 value={revisionNotes}
-                onChange={(event) => setRevisionNotes(event.target.value)}
-                placeholder="Write the notes for the revision..."
+                onChange={(event) => {
+                  setRevisionNotes(event.target.value);
+                  if (revisionError) setRevisionError("");
+                }}
+                placeholder="Write the notes for the revision (min. 3 characters)..."
                 disabled={processing}
                 error={revisionError}
               />

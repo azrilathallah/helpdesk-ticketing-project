@@ -1,4 +1,4 @@
-import { showNotification } from "../../../utils/notification";
+import { showConfirmation, showNotification } from "../../../utils/notification";
 import { DEFAULT_USERID_FORM } from "../../../components/sap/UserIdFormFields";
 
 /* =========================================================
@@ -57,6 +57,18 @@ export function createUserIdActions(context) {
     if (!isUserIdSubmission) return;
     if (!submission || processing) return;
 
+    if (action.startsWith("approve-")) {
+      const confirmed = await showConfirmation({
+        icon: "question",
+        title: "Approve Request?",
+        text: `Are you sure you want to approve request ${submission.number}?`,
+        confirmButtonText: "Yes, Approve",
+        cancelButtonText: "Cancel",
+      });
+
+      if (!confirmed) return;
+    }
+
     try {
       setProcessing(true);
       setActionError("");
@@ -83,6 +95,16 @@ export function createUserIdActions(context) {
             setActionError(result.error);
             return;
           }
+
+          const confirmed = await showConfirmation({
+            icon: "question",
+            title: "Resolve Request?",
+            text: `Are you sure you want to resolve request ${submission.number}?`,
+            confirmButtonText: "Yes, Resolve",
+            cancelButtonText: "Cancel",
+          });
+
+          if (!confirmed) return;
 
           response = await approvalApi.resolve(submission.id, {
             code: result.code,

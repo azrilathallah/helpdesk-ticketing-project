@@ -58,6 +58,18 @@ export function Section({ number, title, children }) {
    CHANGE REQUEST SECTIONS (REUSABLE IN CR PAGE & DETAIL VIEW)
 ========================================================= */
 
+function formatDateDisplay(value) {
+  if (!value) return "-";
+
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (match) {
+    const [, year, month, day] = match;
+    return `${day}/${month}/${year}`;
+  }
+
+  return String(value);
+}
+
 export function ChangeRequestFormSections({
   crData = DEFAULT_CR_DATA,
   onChangeCrData,
@@ -105,23 +117,31 @@ export function ChangeRequestFormSections({
           />
           <Field label="Request Date">
             <input
-              type="date"
+              type="text"
               className={inputClass}
-              value={requestDateDisplay}
+              value={formatDateDisplay(requestDateDisplay)}
               disabled
             />
           </Field>
 
           <Field label="Target Date for Request" required={!disabled}>
-            <input
-              type="date"
-              className={inputClass}
-              value={data.targetDate}
-              min={requestDateDisplay}
-              onChange={(event) => updateCr("targetDate", event.target.value)}
-              required={!disabled}
-              disabled={disabled}
-            />
+            {disabled ? (
+              <input
+                type="text"
+                className={inputClass}
+                value={formatDateDisplay(data.targetDate)}
+                disabled
+              />
+            ) : (
+              <input
+                type="date"
+                className={inputClass}
+                value={data.targetDate}
+                min={requestDateDisplay}
+                onChange={(event) => updateCr("targetDate", event.target.value)}
+                required={!disabled}
+              />
+            )}
           </Field>
 
           <Field label="Number Change Request" required={!disabled}>

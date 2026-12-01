@@ -1,4 +1,4 @@
-import { showNotification } from "../../../utils/notification";
+import { showConfirmation, showNotification } from "../../../utils/notification";
 import { DEFAULT_SAP_SUPPORT_FORM } from "../../../components/sap/SapSupportFormFields";
 
 /* =========================================================
@@ -90,6 +90,18 @@ export function createSapSupportActions(context) {
     if (!isSapSupportSubmission) return;
     if (!submission || processing) return;
 
+    if (action.startsWith("approve-")) {
+      const confirmed = await showConfirmation({
+        icon: "question",
+        title: "Approve Request?",
+        text: `Are you sure you want to approve request ${submission.number}?`,
+        confirmButtonText: "Yes, Approve",
+        cancelButtonText: "Cancel",
+      });
+
+      if (!confirmed) return;
+    }
+
     const currentModule = String(formData?.module ?? "").trim();
     const picModules = Array.isArray(submission?.pic_modules)
       ? submission.pic_modules
@@ -167,6 +179,16 @@ export function createSapSupportActions(context) {
             openPicModuleModal("resolve");
             return;
           }
+
+          const confirmed = await showConfirmation({
+            icon: "question",
+            title: "Resolve Request?",
+            text: `Are you sure you want to resolve request ${submission.number}?`,
+            confirmButtonText: "Yes, Resolve",
+            cancelButtonText: "Cancel",
+          });
+
+          if (!confirmed) return;
 
           response = await approvalApi.resolve(submission.id, {
             solution: result.solution,

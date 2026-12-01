@@ -47,6 +47,18 @@ export const DEFAULT_CUSTOMER_FORM = {
 const inputClass =
   "w-full min-w-0 rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500";
 
+function formatDateDisplay(value) {
+  if (!value) return "-";
+
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (match) {
+    const [, year, month, day] = match;
+    return `${day}/${month}/${year}`;
+  }
+
+  return String(value);
+}
+
 function isEditable({ mode, readOnly, approvalRole, field }) {
   if (readOnly) return false;
   if (mode === "create") return true;
@@ -145,7 +157,16 @@ export default function CustomerFormFields({
           label="Request Type"
           groupKey="customer_request_type"
           value={form.requestType}
-          onChange={(value) => update("requestType", value)}
+          onChange={(value) => {
+            setFormData?.((previous) => ({
+              ...previous,
+              requestType: value,
+              ...(value === "New" ? { customerCode: "" } : {}),
+            }));
+            if (value === "New") {
+              onCustomerCodeChange?.("");
+            }
+          }}
           required={isCreateMode}
           disabled={!editable("requestType")}
         />
@@ -315,10 +336,13 @@ export default function CustomerFormFields({
 
           <Field label="Kode Pos" required={isCreateMode}>
             <input
-              type="number"
+              type="text"
+              inputMode="numeric"
               className={inputClass}
               value={form.postalCode}
-              onChange={(event) => update("postalCode", event.target.value)}
+              onChange={(event) =>
+                update("postalCode", event.target.value.replace(/\D/g, ""))
+              }
               required={isCreateMode}
               disabled={!editable("postalCode")}
             />
@@ -378,20 +402,24 @@ export default function CustomerFormFields({
             />
           </Field>
 
-          <Field
-            label="Tanggal Terdaftar (Sesuai Kartu NPWP)"
-            required={isCreateMode}
-          >
-            <input
-              type="date"
-              className={inputClass}
-              value={form.npwpregisteredDate}
-              onChange={(event) =>
-                update("npwpregisteredDate", event.target.value)
-              }
-              required={isCreateMode}
-              disabled={!editable("npwpregisteredDate")}
-            />
+          <Field label="Tanggal Terdaftar (Sesuai Kartu NPWP)">
+            {!editable("npwpregisteredDate") ? (
+              <input
+                type="text"
+                className={inputClass}
+                value={formatDateDisplay(form.npwpregisteredDate)}
+                disabled
+              />
+            ) : (
+              <input
+                type="date"
+                className={inputClass}
+                value={form.npwpregisteredDate}
+                onChange={(event) =>
+                  update("npwpregisteredDate", event.target.value)
+                }
+              />
+            )}
           </Field>
         </div>
 

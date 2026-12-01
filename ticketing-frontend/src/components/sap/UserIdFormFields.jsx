@@ -81,6 +81,20 @@ const EMPTY_NOTES = {
   validTo: "",
 };
 
+const DEFAULT_VALID_TO = "9999-12-31";
+
+function formatDateDisplay(value) {
+  if (!value) return "-";
+
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (match) {
+    const [, year, month, day] = match;
+    return `${day}/${month}/${year}`;
+  }
+
+  return String(value);
+}
+
 export function NotesTable({
   label,
   value = [],
@@ -92,9 +106,21 @@ export function NotesTable({
     Array.isArray(value) && value.length > 0 ? value : [{ ...EMPTY_NOTES }];
 
   const updateRow = (index, field, newValue) => {
-    const updatedRows = rows.map((row, rowIndex) =>
-      rowIndex === index ? { ...row, [field]: newValue } : row,
-    );
+    const updatedRows = rows.map((row, rowIndex) => {
+      if (rowIndex !== index) return row;
+
+      if (field === "validFrom") {
+        if (newValue && !row.validTo) {
+          return { ...row, validFrom: newValue, validTo: DEFAULT_VALID_TO };
+        }
+
+        if (!newValue && row.validTo === DEFAULT_VALID_TO) {
+          return { ...row, validFrom: "", validTo: "" };
+        }
+      }
+
+      return { ...row, [field]: newValue };
+    });
 
     onChange?.(updatedRows);
   };
@@ -216,19 +242,29 @@ export function NotesTable({
                         From :
                       </label>
 
-                      <input
-                        id={`valid-from-${index}`}
-                        type="date"
-                        className={inputClass}
-                        value={row.validFrom}
-                        onChange={(event) =>
-                          updateRow(index, "validFrom", event.target.value)
-                        }
-                        required={required && !disabled}
-                        disabled={disabled}
-                        aria-label={`Valid From ${index + 1}`}
-                        max={row.validTo || undefined}
-                      />
+                      {disabled ? (
+                        <input
+                          id={`valid-from-${index}`}
+                          type="text"
+                          className={inputClass}
+                          value={formatDateDisplay(row.validFrom)}
+                          disabled
+                          aria-label={`Valid From ${index + 1}`}
+                        />
+                      ) : (
+                        <input
+                          id={`valid-from-${index}`}
+                          type="date"
+                          className={inputClass}
+                          value={row.validFrom}
+                          onChange={(event) =>
+                            updateRow(index, "validFrom", event.target.value)
+                          }
+                          required={required && !disabled}
+                          aria-label={`Valid From ${index + 1}`}
+                          max={row.validTo || undefined}
+                        />
+                      )}
                     </div>
 
                     {/* Valid To */}
@@ -240,19 +276,29 @@ export function NotesTable({
                         To :
                       </label>
 
-                      <input
-                        id={`valid-to-${index}`}
-                        type="date"
-                        className={inputClass}
-                        value={row.validTo}
-                        onChange={(event) =>
-                          updateRow(index, "validTo", event.target.value)
-                        }
-                        required={required && !disabled}
-                        disabled={disabled}
-                        aria-label={`Valid To ${index + 1}`}
-                        min={row.validFrom || undefined}
-                      />
+                      {disabled ? (
+                        <input
+                          id={`valid-to-${index}`}
+                          type="text"
+                          className={inputClass}
+                          value={formatDateDisplay(row.validTo)}
+                          disabled
+                          aria-label={`Valid To ${index + 1}`}
+                        />
+                      ) : (
+                        <input
+                          id={`valid-to-${index}`}
+                          type="date"
+                          className={inputClass}
+                          value={row.validTo}
+                          onChange={(event) =>
+                            updateRow(index, "validTo", event.target.value)
+                          }
+                          required={required && !disabled}
+                          aria-label={`Valid To ${index + 1}`}
+                          min={row.validFrom || undefined}
+                        />
+                      )}
                     </div>
                   </div>
                 </td>
@@ -356,7 +402,16 @@ export default function UserIdFormFields({
           label="Request Type"
           groupKey="user-id_request_type"
           value={form.requestType}
-          onChange={(value) => update("requestType", value)}
+          onChange={(value) => {
+            setFormData?.((previous) => ({
+              ...previous,
+              requestType: value,
+              ...(value === "New" ? { userIdCode: "" } : {}),
+            }));
+            if (value === "New") {
+              onUserIdCodeChange?.("");
+            }
+          }}
           required={isCreateMode}
           disabled={!editable("requestType")}
         />
@@ -399,6 +454,7 @@ export default function UserIdFormFields({
           groupKey="user-id_access_sap_server"
           value={form.accessSapServer}
           onChange={(value) => update("accessSapServer", value)}
+          required={isCreateMode}
           disabled={!editable("accessSapServer")}
         />
 

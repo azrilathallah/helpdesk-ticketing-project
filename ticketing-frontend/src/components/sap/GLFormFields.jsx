@@ -444,11 +444,15 @@ export default function GLFormFields({
 
         <Field label="Bank Account Number">
           <input
-            type="number"
+            type="text"
+            inputMode="numeric"
             className={inputClass}
             value={form.bankAccountNumber}
             onChange={(event) =>
-              update("bankAccountNumber", event.target.value)
+              update(
+                "bankAccountNumber",
+                event.target.value.replace(/\D/g, ""),
+              )
             }
             disabled={!editable("bankAccountNumber")}
           />

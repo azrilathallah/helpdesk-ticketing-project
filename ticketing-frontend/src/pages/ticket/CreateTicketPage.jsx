@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { submissionApi } from "../../api/submission";
-import { showNotification } from "../../utils/notification";
+import { showConfirmation, showNotification } from "../../utils/notification";
 import AttachmentField, {
   validateAttachments,
 } from "../../components/AttachmentField";
@@ -315,6 +315,18 @@ export default function CreateTicketPage() {
       const fileError = validateAttachments(attachments);
       if (fileError) {
         setAttachmentError(fileError);
+        return;
+      }
+
+      const confirmed = await showConfirmation({
+        icon: "question",
+        title: "Submit Request?",
+        text: "Are you sure you want to submit this request?",
+        confirmButtonText: "Yes, Submit",
+        cancelButtonText: "Cancel",
+      });
+
+      if (!confirmed) {
         return;
       }
 

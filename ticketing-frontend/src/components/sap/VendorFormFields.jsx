@@ -36,7 +36,7 @@ export const DEFAULT_VENDOR_FORM = {
     {
       bankName: "",
       bankAccountNumber: "",
-      benificiary: "",
+      accountName: "",
       bankCurrency: "IDR",
       swiftCode: "",
     },
@@ -102,7 +102,7 @@ export function Section({ number, title, children }) {
 const EMPTY_PAYMENT_TRANSACTION = {
   bankName: "",
   bankAccountNumber: "",
-  benificiary: "",
+  accountName: "",
   bankCurrency: "IDR",
   swiftCode: "",
 };
@@ -169,7 +169,7 @@ export function PaymentTransactionsTable({
                 Account Number
               </th>
               <th className="border-b border-slate-200 px-3 py-2">
-                Beneficiary
+                Account Name
               </th>
               <th className="w-24 border-b border-slate-200 px-3 py-2">
                 Currency
@@ -204,11 +204,16 @@ export function PaymentTransactionsTable({
 
                 <td className="p-2">
                   <input
-                    type="number"
+                    type="text"
+                    inputMode="numeric"
                     className={inputClass}
                     value={row.bankAccountNumber}
                     onChange={(event) =>
-                      updateRow(index, "bankAccountNumber", event.target.value)
+                      updateRow(
+                        index,
+                        "bankAccountNumber",
+                        event.target.value.replace(/\D/g, ""),
+                      )
                     }
                     required={required && !disabled}
                     disabled={disabled}
@@ -220,13 +225,13 @@ export function PaymentTransactionsTable({
                   <input
                     type="text"
                     className={inputClass}
-                    value={row.benificiary}
+                    value={row.accountName}
                     onChange={(event) =>
-                      updateRow(index, "benificiary", event.target.value)
+                      updateRow(index, "accountName", event.target.value)
                     }
                     required={required && !disabled}
                     disabled={disabled}
-                    aria-label={`Beneficiary ${index + 1}`}
+                    aria-label={`Account Name ${index + 1}`}
                   />
                 </td>
 
@@ -343,7 +348,16 @@ export default function VendorFormFields({
           label="Request Type"
           groupKey="vendor_request_type"
           value={form.requestType}
-          onChange={(value) => update("requestType", value)}
+          onChange={(value) => {
+            setFormData?.((previous) => ({
+              ...previous,
+              requestType: value,
+              ...(value === "New" ? { vendorCode: "" } : {}),
+            }));
+            if (value === "New") {
+              onVendorCodeChange?.("");
+            }
+          }}
           required={isCreateMode}
           disabled={!editable("requestType")}
         />
@@ -419,10 +433,13 @@ export default function VendorFormFields({
 
           <Field label="Postal Code" required={isCreateMode}>
             <input
-              type="number"
+              type="text"
+              inputMode="numeric"
               className={inputClass}
               value={form.postalCode}
-              onChange={(event) => update("postalCode", event.target.value)}
+              onChange={(event) =>
+                update("postalCode", event.target.value.replace(/\D/g, ""))
+              }
               required={isCreateMode}
               disabled={!editable("postalCode")}
             />
