@@ -435,19 +435,16 @@ export default function CustomerFormFields({
 
       {/* COMPANY CODE DATA */}
       <Section number={nextSection()} title="Company Code Data">
-        {isAccounting ? (
-          <Field label="Recon Account" required>
-            <input
-              type="text"
-              className={inputClass}
-              value={form.reconAccount}
-              onChange={(event) => update("reconAccount", event.target.value)}
-              required
-            />
-          </Field>
-        ) : (
-          <ReadOnlyField label="Recon Account" value={form.reconAccount} />
-        )}
+        <ChoiceGroup
+          label="Recon Account"
+          groupKey="customer_recon_account"
+          value={form.reconAccount}
+          onChange={(value) => update("reconAccount", value)}
+          select
+          placeholder="Select Recon Account"
+          required={isAccounting}
+          disabled={!isAccounting}
+        />
 
         <ChoiceGroup
           label="Sort Key"

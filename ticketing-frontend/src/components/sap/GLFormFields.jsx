@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
+import api from "../../api/axios";
 import ChoiceGroup from "../ChoiceGroup";
 import AttachmentField from "../AttachmentField";
 import { Field, ReadOnlyField } from "../FormField";
@@ -7,10 +9,10 @@ export const DEFAULT_GL_FORM = {
   companyCode: "1200",
   requestType: "Create",
   purposeOfUse: "",
-  accountGroup: "",
   glAccount: [
     {
       gl: "",
+      accountGroup: "",
       shortText: "",
       longText: "",
     },
@@ -82,6 +84,7 @@ export function Section({ number, title, children }) {
 
 const EMPTY_GL_ACCOUNT = {
   gl: "",
+  accountGroup: "",
   shortText: "",
   longText: "",
 };
@@ -92,7 +95,33 @@ export function GLAccountTable({
   onChange,
   disabled = false,
   required = false,
+  fallbackAccountGroup = "",
 }) {
+  const [accountGroupOptions, setAccountGroupOptions] = useState([]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadAccountGroups() {
+      try {
+        const response = await api.get("/choice-options/gl_account_group");
+        if (!cancelled) {
+          setAccountGroupOptions(response.data?.data ?? []);
+        }
+      } catch {
+        if (!cancelled) {
+          setAccountGroupOptions([]);
+        }
+      }
+    }
+
+    loadAccountGroups();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const rows =
     Array.isArray(value) && value.length > 0
       ? value
@@ -137,16 +166,19 @@ export function GLAccountTable({
       </div>
 
       <div className="w-full overflow-x-auto rounded-lg border border-slate-200">
-        <table className="w-full min-w-200 border-collapse text-left text-sm">
+        <table className="w-full min-w-220 border-collapse text-left text-sm">
           <thead className="bg-slate-50 text-xs tracking-wide text-slate-600">
             <tr>
               <th className="w-12 border-b border-slate-200 px-3 py-2 text-center">
                 No.
               </th>
-              <th className="w-48 border-b border-slate-200 px-3 py-2">
+              <th className="w-32 border-b border-slate-200 px-3 py-2">
                 GL Account Number
               </th>
-              <th className="w-64 border-b border-slate-200 px-3 py-2">
+              <th className="w-48 border-b border-slate-200 px-3 py-2">
+                Account Group
+              </th>
+              <th className="w-52 border-b border-slate-200 px-3 py-2">
                 Short Text
               </th>
               <th className="border-b border-slate-200 px-3 py-2">Long Text</th>
@@ -157,70 +189,115 @@ export function GLAccountTable({
           </thead>
 
           <tbody className="divide-y divide-slate-100">
-            {rows.map((row, index) => (
-              <tr key={index} className="bg-white hover:bg-slate-50">
-                <td className="p-3 text-center text-slate-500">{index + 1}</td>
+            {rows.map((row, index) => {
+              const selectedGroup = String(
+                row.accountGroup ?? fallbackAccountGroup ?? "",
+              );
+              const hasSelectedOption = accountGroupOptions.some(
+                (option) => String(option.value) === selectedGroup,
+              );
 
-                <td className="p-2">
-                  <input
-                    type="text"
-                    className={inputClass}
-                    value={row.gl}
-                    onChange={(event) =>
-                      updateRow(index, "gl", event.target.value)
-                    }
-                    required={required && !disabled}
-                    disabled={disabled}
-                    aria-label={`GL Account Number ${index + 1}`}
-                  />
-                </td>
-
-                <td className="p-2">
-                  <input
-                    type="text"
-                    className={inputClass}
-                    value={row.shortText}
-                    onChange={(event) =>
-                      updateRow(index, "shortText", event.target.value)
-                    }
-                    required={required && !disabled}
-                    disabled={disabled}
-                    aria-label={`Short Text ${index + 1}`}
-                  />
-                </td>
-
-                <td className="p-2">
-                  <input
-                    type="text"
-                    className={inputClass}
-                    value={row.longText}
-                    onChange={(event) =>
-                      updateRow(index, "longText", event.target.value)
-                    }
-                    required={required && !disabled}
-                    disabled={disabled}
-                    aria-label={`Long Text ${index + 1}`}
-                  />
-                </td>
-
-                {!disabled && (
-                  <td className="p-2 text-center">
-                    <button
-                      type="button"
-                      onClick={() => removeRow(index)}
-                      disabled={rows.length === 1}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-red-600 transition-colors hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-30"
-                      title={
-                        rows.length === 1 ? "At least one GL account" : "Delete"
-                      }
-                      aria-label={`Delete ${index + 1}`}
-                    >
-                      <Trash2 size={17} strokeWidth={2} />
-                    </button>
+              return (
+                <tr key={index} className="bg-white hover:bg-slate-50">
+                  <td className="p-3 text-center text-slate-500">
+                    {index + 1}
                   </td>
-                )}
-              </tr>
-            ))}
+
+                  <td className="p-2">
+                    <input
+                      type="text"
+                      className={inputClass}
+                      value={row.gl}
+                      onChange={(event) =>
+                        updateRow(index, "gl", event.target.value)
+                      }
+                      required={required && !disabled}
+                      disabled={disabled}
+                      aria-label={`GL Account Number ${index + 1}`}
+                    />
+                  </td>
+
+                  <td className="p-2">
+                    <select
+                      className={inputClass}
+                      value={selectedGroup}
+                      onChange={(event) =>
+                        updateRow(index, "accountGroup", event.target.value)
+                      }
+                      required={required && !disabled}
+                      disabled={disabled}
+                      aria-label={`Account Group ${index + 1}`}
+                    >
+                      <option value="">Select Account Group</option>
+                      {selectedGroup && !hasSelectedOption && (
+                        <option value={selectedGroup}>{selectedGroup}</option>
+                      )}
+                      {accountGroupOptions.map((option) => {
+                        const code = String(option.value);
+                        const name =
+                          option.label && option.label !== code
+                            ? ` - ${option.label}`
+                            : "";
+
+                        return (
+                          <option key={option.id} value={code}>
+                            {code}
+                            {name}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </td>
+
+                  <td className="p-2">
+                    <input
+                      type="text"
+                      className={inputClass}
+                      value={row.shortText}
+                      onChange={(event) =>
+                        updateRow(index, "shortText", event.target.value)
+                      }
+                      required={required && !disabled}
+                      disabled={disabled}
+                      aria-label={`Short Text ${index + 1}`}
+                    />
+                  </td>
+
+                  <td className="p-2">
+                    <input
+                      type="text"
+                      className={inputClass}
+                      value={row.longText}
+                      onChange={(event) =>
+                        updateRow(index, "longText", event.target.value)
+                      }
+                      required={required && !disabled}
+                      disabled={disabled}
+                      aria-label={`Long Text ${index + 1}`}
+                    />
+                  </td>
+
+                  {!disabled && (
+                    <td className="p-2 text-center">
+                      <button
+                        type="button"
+                        onClick={() => removeRow(index)}
+                        disabled={rows.length === 1}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-red-600 transition-colors hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-30"
+                        title={
+                          rows.length === 1
+                            ? "At least one GL account"
+                            : "Delete"
+                        }
+                        aria-label={`Delete ${index + 1}`}
+                      >
+                        <Trash2 size={17} strokeWidth={2} />
+                      </button>
+                    </td>
+                  )}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -303,21 +380,13 @@ export default function GLFormFields({
           />
         </Field>
 
-        <ChoiceGroup
-          label="Account Group"
-          groupKey="gl_account_group"
-          value={form.accountGroup}
-          onChange={(value) => update("accountGroup", value)}
-          required={isCreateMode}
-          disabled={!editable("accountGroup")}
-        />
-
         <GLAccountTable
           label="GL Account Details"
           value={form.glAccount}
           onChange={(value) => update("glAccount", value)}
           required={isCreateMode}
           disabled={!editable("glAccount")}
+          fallbackAccountGroup={form.accountGroup}
         />
       </Section>
 

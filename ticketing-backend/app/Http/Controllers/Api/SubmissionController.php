@@ -338,10 +338,14 @@ class SubmissionController extends Controller
         }
 
         /*
-         * Draft -> Submit.
+         * Draft / Revision -> Submit.
          */
         if ($data['status'] === 'SUBMITTED') {
-            $submission->status = Submission::initialStatusFor($submission->sub_category, $submission->category);
+            $submission->status = Submission::initialStatusFor(
+                $submission->sub_category,
+                $submission->category
+            );
+
             $submission->updated_at = now();
             $submission->save();
 
@@ -366,7 +370,9 @@ class SubmissionController extends Controller
         }
 
         $firstApprover = match ($submission->status) {
-            Submission::STATUS_WAITING_PIC => 'SAP Support PIC',
+            Submission::STATUS_WAITING_PIC => strtolower(trim((string) $submission->category)) === 'support'
+                ? 'SAP Support PIC'
+                : 'SAP PIC',
             Submission::STATUS_REVIEW_ACC_DEPT_HEAD => 'Accounting Department Head',
             Submission::STATUS_REVIEW_ACCOUNTING_HEAD => 'Accounting Head',
             default => 'Division Head',

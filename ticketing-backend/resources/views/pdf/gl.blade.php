@@ -322,39 +322,43 @@
                     <td class="f-colon">:</td>
                     <td class="f-value">{{ ($form['purposeOfUse'] ?? '') ?: '-' }}</td>
                 </tr>
-                <tr>
-                    <td class="f-bullet">&bull;</td>
-                    <td class="f-label">Account Group</td>
-                    <td class="f-colon">:</td>
-                    <td class="f-value">
-                        @foreach($choiceGroups['gl_account_group'] ?? [] as $opt)
-                        <span class="v-box">{!! $opt['checked'] ? '&#10004;' : '' !!}</span>
-                        <span class="v-lbl">{{ $opt['value'] }}@if($opt['label'] && $opt['label'] !== $opt['value']) {{ $opt['label'] }}@endif</span>
-                        @endforeach
-                    </td>
-                </tr>
             </table>
 
             <!-- GL ACCOUNT DETAILS TABLE -->
             @php
             $glRows = is_array($form['glAccount'] ?? null) && count($form['glAccount']) > 0
             ? $form['glAccount']
-            : [['gl' => '', 'shortText' => '', 'longText' => '']];
+            : [['gl' => '', 'accountGroup' => '', 'shortText' => '', 'longText' => '']];
+            $accountGroupMap = collect($choiceGroups['gl_account_group'] ?? [])
+                ->mapWithKeys(function ($opt) {
+                    $code = trim((string) ($opt['value'] ?? ''));
+                    $label = trim((string) ($opt['label'] ?? ''));
+                    $display = $label !== '' && $label !== $code ? $code . ' - ' . $label : $code;
+                    return [strtoupper($code) => $display];
+                });
             @endphp
             <table class="gl-table">
                 <thead>
                     <tr>
-                        <th style="width: 24%;">G/L Account</th>
-                        <th style="width: 34%;">Short Text</th>
-                        <th style="width: 42%;">G/L Acct Long Text</th>
+                        <th style="width: 18%;">G/L Account</th>
+                        <th style="width: 24%;">Account Group</th>
+                        <th style="width: 26%;">Short Text</th>
+                        <th style="width: 32%;">G/L Acct Long Text</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($glRows as $row)
+                    @php
+                        $rowGroupVal = trim((string) ($row['accountGroup'] ?? ($form['accountGroup'] ?? '')));
+                        $rowGroupDisplay = $rowGroupVal !== ''
+                            ? ($accountGroupMap[strtoupper($rowGroupVal)] ?? $rowGroupVal)
+                            : '-';
+                    @endphp
                     <tr>
-                        <td style="text-align: center;">{{ $row['gl'] ?? '-' }}</td>
-                        <td>{{ $row['shortText'] ?? '-' }}</td>
-                        <td>{{ $row['longText'] ?? '-' }}</td>
+                        <td style="text-align: center;">{{ ($row['gl'] ?? '') !== '' ? $row['gl'] : '-' }}</td>
+                        <td>{{ $rowGroupDisplay }}</td>
+                        <td>{{ ($row['shortText'] ?? '') !== '' ? $row['shortText'] : '-' }}</td>
+                        <td>{{ ($row['longText'] ?? '') !== '' ? $row['longText'] : '-' }}</td>
                     </tr>
                     @endforeach
                 </tbody>

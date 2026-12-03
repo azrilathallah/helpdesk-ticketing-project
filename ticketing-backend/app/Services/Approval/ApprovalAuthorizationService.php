@@ -103,7 +103,7 @@ class ApprovalAuthorizationService
                 ],
                 Submission::STATUS_APPROVED_ACC_DEPT_HEAD => [
                     'role' => Approver::ROLE_ACCOUNTING_HEAD,
-                    'frontend_role' => 'accounting',
+                    'frontend_role' => 'accounting_head',
                 ],
                 Submission::STATUS_APPROVED_ACCOUNTING_HEAD => [
                     'role' => self::ROLE_DIV_HEAD,

@@ -361,17 +361,30 @@ class VendorApprovalService
             Submission::STATUS_REVIEW_DIV_HEAD => [
                 'next_status' => Submission::STATUS_REVISION_REQUESTOR,
                 'step' => 'DIV_HEAD_REVISION',
+                'step_data' => null,
                 'message' => 'The request has been returned to the Requester for revision.'
             ],
             Submission::STATUS_REVIEW_ACCOUNTING_HEAD => [
                 'next_status' => Submission::STATUS_REVISION_ACCOUNTING,
                 'step' => 'ACCOUNTING_REVISION',
+                'step_data' => null,
                 'message' => 'The request has been returned to the Accounting Staff for revision.'
             ],
             Submission::STATUS_REVIEW_TAX_HEAD => [
                 'next_status' => Submission::STATUS_REVISION_TAX,
                 'step' => 'TAX_REVISION',
+                'step_data' => null,
                 'message' => 'The request has been returned to the Tax Staff for revision.'
+            ],
+            Submission::STATUS_APPROVED_TAX_HEAD => [
+                'next_status' => Submission::STATUS_REVISION_REQUESTOR,
+                'step' => 'PIC_REVISION',
+                'message' => 'The request has been returned to the Requester for revision.'
+            ],
+            Submission::STATUS_WAITING_PIC => [
+                'next_status' => Submission::STATUS_REVISION_REQUESTOR,
+                'step' => 'PIC_REVISION',
+                'message' => 'The request has been returned to the Requester for revision.'
             ],
         ];
 

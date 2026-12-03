@@ -201,8 +201,31 @@ class GLApprovalService
             Submission::STATUS_REVIEW_ACC_DEPT_HEAD => [
                 'next_status' => Submission::STATUS_REVISION_REQUESTOR,
                 'step' => 'ACC_DEPT_HEAD_REVISION',
+                'step_data' => null,
                 'message' => 'The request has been returned to the Requester for revision.'
-            ]
+            ],
+            Submission::STATUS_APPROVED_ACC_DEPT_HEAD => [
+                'next_status' => Submission::STATUS_REVISION_REQUESTOR,
+                'step' => 'ACCOUNTING_HEAD_REVISION',
+                'step_data' => null,
+                'message' => 'The request has been returned to the Requester for revision.'
+            ],
+            Submission::STATUS_APPROVED_ACCOUNTING_HEAD => [
+                'next_status' => Submission::STATUS_REVISION_REQUESTOR,
+                'step' => 'DIV_HEAD_REVISION',
+                'step_data' => null,
+                'message' => 'The request has been returned to the Requester for revision.'
+            ],
+            Submission::STATUS_APPROVED_DIV_HEAD => [
+                'next_status' => Submission::STATUS_REVISION_REQUESTOR,
+                'step' => 'PIC_REVISION',
+                'message' => 'The request has been returned to the Requester for revision.'
+            ],
+            Submission::STATUS_WAITING_PIC => [
+                'next_status' => Submission::STATUS_REVISION_REQUESTOR,
+                'step' => 'PIC_REVISION',
+                'message' => 'The request has been returned to the Requester for revision.'
+            ],
         ];
 
         $flow = $flowMap[$submission->status] ?? null;

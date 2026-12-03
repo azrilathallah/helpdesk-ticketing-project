@@ -182,6 +182,15 @@ export function createGLActions(context) {
 
           <button
             type="button"
+            className={revisionButton}
+            onClick={openRevisionModal}
+            disabled={processing}
+          >
+            Revision
+          </button>
+
+          <button
+            type="button"
             className={primaryButton}
             onClick={() => handleGLAction("approve-accounting")}
             disabled={processing}
@@ -206,6 +215,15 @@ export function createGLActions(context) {
 
           <button
             type="button"
+            className={revisionButton}
+            onClick={openRevisionModal}
+            disabled={processing}
+          >
+            Revision
+          </button>
+
+          <button
+            type="button"
             className={primaryButton}
             onClick={() => handleGLAction("approve-divhead")}
             disabled={processing}
@@ -219,6 +237,15 @@ export function createGLActions(context) {
     if (["APPROVED_DIV_HEAD", "WAITING_PIC"].includes(currentStatus)) {
       return (
         <div className="mt-6 flex flex-row items-center justify-end gap-2 border-t border-slate-100 pt-4">
+          <button
+            type="button"
+            className={revisionButton}
+            onClick={openRevisionModal}
+            disabled={processing}
+          >
+            Revision
+          </button>
+
           <button
             type="button"
             className={primaryButton}

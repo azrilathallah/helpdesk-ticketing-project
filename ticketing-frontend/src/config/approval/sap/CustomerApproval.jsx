@@ -437,6 +437,15 @@ export function createCustomerActions(context) {
       return (
         <div className="mt-6 flex flex-row items-center justify-end gap-2 border-t border-slate-100 pt-4">
           <button
+            type="button"
+            className={revisionButton}
+            onClick={openRevisionModal}
+            disabled={processing}
+          >
+            Revision
+          </button>
+
+          <button
             type="submit"
             className={primaryButton}
             onClick={() => handleCustomerAction("resolve")}

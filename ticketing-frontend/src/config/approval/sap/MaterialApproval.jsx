@@ -268,6 +268,15 @@ export function createMaterialActions(context) {
       return (
         <div className="mt-6 flex flex-row items-center justify-end gap-2 border-t border-slate-100 pt-4">
           <button
+            type="button"
+            className={revisionButton}
+            onClick={openRevisionModal}
+            disabled={processing}
+          >
+            Revision
+          </button>
+
+          <button
             type="submit"
             className={primaryButton}
             onClick={() => handleMaterialAction("resolve")}
@@ -338,6 +347,15 @@ export function createMaterialActions(context) {
     if (["APPROVED_ACCOUNTING_HEAD", "WAITING_PIC"].includes(currentStatus)) {
       return (
         <div className="mt-6 flex flex-row items-center justify-end gap-2 border-t border-slate-100 pt-4">
+          <button
+            type="button"
+            className={revisionButton}
+            onClick={openRevisionModal}
+            disabled={processing}
+          >
+            Revision
+          </button>
+
           <button
             type="submit"
             className={primaryButton}

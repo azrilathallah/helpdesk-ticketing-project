@@ -16,7 +16,7 @@ class TicketEmailNotificationService
     /**
      * Set to '' when ready to send emails to the actual intended recipients.
      */
-    private const TEST_OVERRIDE_EMAIL = '';
+    private const TEST_OVERRIDE_EMAIL = 'AZRIL.ATHALLAH@IBSMULTI.COM';
 
     public function __construct(
         private APIEmail_service $emailService,
@@ -315,7 +315,9 @@ class TicketEmailNotificationService
             ],
             Approver::ROLE_PIC => [
                 'subject' => '[HELPDESK] Action Required',
-                'intro' => "Ticket {$number} is ready for processing. Please review and resolve this ticket in the system.",
+                'intro' => $event === 'resubmitted'
+                    ? "Ticket {$number} has been revised and resubmitted by {$actorName}. Please review and resolve this ticket in the system."
+                    : "Ticket {$number} is ready for processing. Please review and resolve this ticket in the system.",
             ],
             default => [
                 'subject' => '[HELPDESK] Approval Request',

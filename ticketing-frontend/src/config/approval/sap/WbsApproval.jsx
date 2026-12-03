@@ -37,6 +37,8 @@ export function createWbsActions(context) {
     formData,
     navigate,
     primaryButton,
+    revisionButton,
+    openRevisionModal,
   } = context;
 
   const handleWbsAction = async (action) => {
@@ -110,7 +112,16 @@ export function createWbsActions(context) {
       return (
         <div className="mt-6 flex flex-row items-center justify-end gap-2 border-t border-slate-100 pt-4">
           <button
-            type="submit"
+            type="button"
+            className={revisionButton}
+            onClick={openRevisionModal}
+            disabled={processing}
+          >
+            Revision
+          </button>
+
+          <button
+            type="button"
             className={primaryButton}
             onClick={() => handleWbsAction("resolve")}
             disabled={processing}

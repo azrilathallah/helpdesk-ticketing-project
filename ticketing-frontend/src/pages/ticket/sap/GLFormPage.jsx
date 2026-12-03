@@ -58,7 +58,12 @@ export default function GLFormPage() {
         setRevisionNotes(
           (submission?.approval_history || []).filter(
             (item) =>
-              item.step === "ACC_DEPT_HEAD_REVISION" &&
+              [
+                "ACC_DEPT_HEAD_REVISION",
+                "ACCOUNTING_HEAD_REVISION",
+                "DIV_HEAD_REVISION",
+                "PIC_REVISION",
+              ].includes(item.step) &&
               item.action === "REVISION_REQUESTED" &&
               item.notes?.trim(),
           ),
@@ -182,7 +187,11 @@ export default function GLFormPage() {
 
       const saved = response.data?.data;
 
-      if (saved?.status === "REVIEW_ACC_DEPT_HEAD") {
+      if (
+        ["REVIEW_ACC_DEPT_HEAD", "APPROVED_DIV_HEAD", "WAITING_PIC"].includes(
+          saved?.status,
+        )
+      ) {
         showNotification({
           icon: "success",
           title: submissionId ? "Resubmitted" : "Submitted",

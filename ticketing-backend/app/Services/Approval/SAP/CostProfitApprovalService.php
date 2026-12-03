@@ -135,8 +135,19 @@ class CostProfitApprovalService
             Submission::STATUS_REVIEW_DIV_HEAD => [
                 'next_status' => Submission::STATUS_REVISION_REQUESTOR,
                 'step' => 'DIV_HEAD_REVISION',
+                'step_data' => null,
                 'message' => 'The request has been returned to the Requester for revision.'
-            ]
+            ],
+            Submission::STATUS_APPROVED_DIV_HEAD => [
+                'next_status' => Submission::STATUS_REVISION_REQUESTOR,
+                'step' => 'PIC_REVISION',
+                'message' => 'The request has been returned to the Requester for revision.'
+            ],
+            Submission::STATUS_WAITING_PIC => [
+                'next_status' => Submission::STATUS_REVISION_REQUESTOR,
+                'step' => 'PIC_REVISION',
+                'message' => 'The request has been returned to the Requester for revision.'
+            ],
         ];
 
         $flow = $flowMap[$submission->status] ?? null;

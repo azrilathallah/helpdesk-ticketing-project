@@ -171,6 +171,36 @@
             font-weight: bold;
         }
 
+        .dropdown-box {
+            width: 100%;
+            border-collapse: collapse;
+            border: 0.8px solid #64748b;
+            background-color: #ffffff;
+        }
+
+        .dropdown-box td {
+            padding: 1.8px 5px;
+            vertical-align: middle;
+        }
+
+        .dropdown-val {
+            color: #0f172a;
+            font-size: 7.8px;
+            word-wrap: break-word;
+            min-height: 12px;
+        }
+
+        .dropdown-caret {
+            width: 14px;
+            text-align: center;
+            border-left: 0.8px solid #cbd5e1;
+            background-color: #f8fafc;
+            font-family: "DejaVu Sans", sans-serif;
+            font-size: 7.2px;
+            color: #475569;
+            padding: 1.8px 2px !important;
+        }
+
         /* Checkbox / Radio Box with Checkmark */
         .v-box {
             display: inline-block;
@@ -762,6 +792,13 @@
         <div class="section-content">
             <table class="rows-table">
                 <!-- 1. Recon Account -->
+                @php
+                    $selectedReconOpt = collect($choiceGroups['customer_recon_account'] ?? [])
+                        ->firstWhere('checked', true);
+                    $reconAccountDisplay = $selectedReconOpt
+                        ? trim($selectedReconOpt['value'] . ($selectedReconOpt['label'] && $selectedReconOpt['label'] !== $selectedReconOpt['value'] ? ' - ' . $selectedReconOpt['label'] : ''))
+                        : ($form['reconAccount'] ?? '');
+                @endphp
                 <tr>
                     <td class="c-no">1.</td>
                     <td class="c-lbl">Recon Account</td>
@@ -769,7 +806,12 @@
                         <table style="width: 100%; border-collapse: collapse;">
                             <tr>
                                 <td style="width: 40%; padding: 0;">
-                                    <div class="field-box">{{ $form['reconAccount'] ?? '' }}</div>
+                                    <table class="dropdown-box">
+                                        <tr>
+                                            <td class="dropdown-val">{{ $reconAccountDisplay }}</td>
+                                            <td class="dropdown-caret">&#9662;</td>
+                                        </tr>
+                                    </table>
                                 </td>
                                 <td style="width: 60%; padding: 0;"></td>
                             </tr>

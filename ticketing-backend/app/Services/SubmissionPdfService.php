@@ -75,6 +75,7 @@ class SubmissionPdfService
             'customer_distribution_channel' => 'distributionChannel',
             'customer_division' => 'division',
             'customer_class' => 'customerClass',
+            'customer_recon_account' => 'reconAccount',
             'customer_sort_key' => 'sortKey',
             'customer_payment_terms' => 'paymentTerms',
             'customer_tolerance_group' => 'toleranceGroup',

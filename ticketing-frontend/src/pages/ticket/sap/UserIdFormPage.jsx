@@ -60,7 +60,7 @@ export default function UserIdFormPage() {
         setRevisionNotes(
           (submission?.approval_history || []).filter(
             (item) =>
-              item.step === "DIV_HEAD_REVISION" &&
+              ["DIV_HEAD_REVISION", "PIC_REVISION"].includes(item.step) &&
               item.action === "REVISION_REQUESTED" &&
               item.notes?.trim(),
           ),
@@ -198,7 +198,11 @@ export default function UserIdFormPage() {
 
       const saved = response.data?.data;
 
-      if (saved?.status === "REVIEW_DIV_HEAD") {
+      if (
+        ["REVIEW_DIV_HEAD", "APPROVED_DIV_HEAD", "WAITING_PIC"].includes(
+          saved?.status,
+        )
+      ) {
         showNotification({
           icon: "success",
           title: submissionId ? "Resubmitted" : "Submitted",

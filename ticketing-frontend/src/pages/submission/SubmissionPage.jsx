@@ -417,15 +417,22 @@ function SubmissionDetailPage({ id }) {
   const visibleHistory = (submission.approval_history || []).filter(
     (item) =>
       [
+        "REQUESTOR_RESUBMIT",
         "REQUESTOR_APPROVE",
         "IT_SAP_HEAD_APPROVE",
         "ACC_DEPT_HEAD_APPROVE",
         "DIV_HEAD_APPROVE",
+        "ACCOUNTING_FILL",
+        "ACCOUNTING_REFILL",
         "ACCOUNTING_HEAD_APPROVE",
+        "TAX_FILL",
+        "TAX_REFILL",
         "TAX_HEAD_APPROVE",
         "PIC_ASSIGN_MODULE",
       ].includes(item.step) ||
-      ["SOLVED", "REJECTED", "CANCELLED"].includes(item.action),
+      ["SOLVED", "REJECTED", "CANCELLED", "REVISION_REQUESTED"].includes(
+        item.action,
+      ),
   );
 
   const getHistoryLabel = (item) => {
@@ -436,23 +443,84 @@ function SubmissionDetailPage({ id }) {
         ? `Transferred Module (${fromMod} → ${toMod})`
         : `Assigned to Module ${toMod}`;
     }
+    if (item.step === "REQUESTOR_RESUBMIT") return "Resubmitted by Requestor";
     if (item.step === "REQUESTOR_APPROVE") return "Approved by Requestor";
     if (item.step === "IT_SAP_HEAD_APPROVE") return "Approved by IT-SAP Head";
     if (item.step === "ACC_DEPT_HEAD_APPROVE")
       return "Approved by Accounting Department Head";
     if (item.step === "DIV_HEAD_APPROVE") return "Approved by Division Head";
+    if (item.step === "ACCOUNTING_FILL") return "Accounting Data Filled";
+    if (item.step === "ACCOUNTING_REFILL") return "Accounting Data Resubmitted";
     if (item.step === "ACCOUNTING_HEAD_APPROVE")
       return "Approved by Accounting Head";
+    if (item.step === "TAX_FILL") return "Tax Data Filled";
+    if (item.step === "TAX_REFILL") return "Tax Data Resubmitted";
     if (item.step === "TAX_HEAD_APPROVE") return "Approved by Tax Head";
     if (item.action === "SOLVED") return "Ticket Solved";
     if (item.action === "REJECTED") return "Ticket Rejected";
     if (item.action === "CANCELLED") return "Ticket Cancelled";
+    if (item.action === "REVISION_REQUESTED") {
+      if (item.step === "REQUESTOR_REVISION") return "Revision by Requestor";
+      if (item.step === "IT_SAP_HEAD_REVISION")
+        return "Revision by IT-SAP Head";
+      if (item.step === "ACC_DEPT_HEAD_REVISION")
+        return "Revision by Accounting Department Head";
+      if (item.step === "DIV_HEAD_REVISION") return "Revision by Division Head";
+      if (
+        ["ACCOUNTING_HEAD_REVISION", "ACCOUNTING_REVISION"].includes(item.step)
+      )
+        return "Revision by Accounting Head";
+      if (item.step === "TAX_REVISION") return "Revision by Tax Head";
+      if (item.step === "PIC_REVISION") return "Revision by PIC";
+      return "Revision";
+    }
 
     return item.step || item.action || "Activity";
   };
 
-  const isNegativeHistoryItem = (item) =>
-    ["REJECTED", "CANCELLED"].includes(item.action);
+  const getHistoryStyle = (item) => {
+    if (["REJECTED", "CANCELLED"].includes(item.action)) {
+      return {
+        badge: "bg-red-100 text-red-700",
+        title: "text-red-700",
+        icon: <AlertCircle className="h-3.5 w-3.5 stroke-[2.5]" />,
+      };
+    }
+
+    if (item.action === "REVISION_REQUESTED") {
+      return {
+        badge: "bg-orange-100 text-orange-700",
+        title: "text-orange-700",
+        icon: <AlertCircle className="h-3.5 w-3.5 stroke-[2.5]" />,
+      };
+    }
+
+    if (["ACCOUNTING_FILL", "TAX_FILL"].includes(item.step)) {
+      return {
+        badge: "bg-blue-100 text-blue-700",
+        title: "text-blue-700",
+        icon: <FileEdit className="h-3.5 w-3.5 stroke-[2.25]" />,
+      };
+    }
+
+    if (
+      ["REQUESTOR_RESUBMIT", "ACCOUNTING_REFILL", "TAX_REFILL"].includes(
+        item.step,
+      )
+    ) {
+      return {
+        badge: "bg-indigo-100 text-indigo-700",
+        title: "text-indigo-700",
+        icon: <RefreshCw className="h-3.5 w-3.5 stroke-[2.25]" />,
+      };
+    }
+
+    return {
+      badge: "bg-emerald-100 text-emerald-700",
+      title: "text-slate-900",
+      icon: <Check className="h-3.5 w-3.5 stroke-[2.5]" />,
+    };
+  };
 
   return (
     <main className="mx-auto w-full max-w-screen-2xl space-y-5">
@@ -552,7 +620,7 @@ function SubmissionDetailPage({ id }) {
           ) : (
             <ol className="space-y-0">
               {visibleHistory.map((item, index) => {
-                const negative = isNegativeHistoryItem(item);
+                const style = getHistoryStyle(item);
 
                 return (
                   <li
@@ -561,17 +629,9 @@ function SubmissionDetailPage({ id }) {
                     <div className="flex gap-3.5">
                       <div className="flex flex-col items-center">
                         <div
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ring-2 ring-white ${
-                            negative
-                              ? "bg-red-100 text-red-700"
-                              : "bg-emerald-100 text-emerald-700"
-                          }`}
+                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ring-2 ring-white ${style.badge}`}
                         >
-                          {negative ? (
-                            <AlertCircle className="h-3.5 w-3.5 stroke-[2.5]" />
-                          ) : (
-                            <Check className="h-3.5 w-3.5 stroke-[2.5]" />
-                          )}
+                          {style.icon}
                         </div>
 
                         {index < visibleHistory.length - 1 && (
@@ -579,13 +639,13 @@ function SubmissionDetailPage({ id }) {
                         )}
                       </div>
 
-                      <div className="min-w-0 flex-1">
+                      <div
+                        className={`min-w-0 flex-1 ${
+                          index < visibleHistory.length - 1 ? "pb-4" : ""
+                        }`}
+                      >
                         <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-start">
-                          <h3
-                            className={`text-xs font-bold ${
-                              negative ? "text-red-700" : "text-slate-900"
-                            }`}
-                          >
+                          <h3 className={`text-xs font-bold ${style.title}`}>
                             {getHistoryLabel(item)}
                           </h3>
                           <time className="shrink-0 text-[11px] font-medium text-slate-400">
