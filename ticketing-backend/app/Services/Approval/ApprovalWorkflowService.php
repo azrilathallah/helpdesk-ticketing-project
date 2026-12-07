@@ -220,7 +220,7 @@ class ApprovalWorkflowService
                 $requestorSubmit,
                 [
                     'key' => 'acc_dept_head',
-                    'label' => 'Acc. Dept Head',
+                    'label' => 'Accounting Dept Head',
                     'role' => Approver::ROLE_ACC_DEPT_HEAD,
                     'active_statuses' => [Submission::STATUS_REVIEW_ACC_DEPT_HEAD],
                     'revision_statuses' => [],
