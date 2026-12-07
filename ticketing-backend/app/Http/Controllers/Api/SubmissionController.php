@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use App\Models\SubmissionApproval;
+use App\Services\Approval\ApprovalWorkflowService;
 use App\Services\SubmissionAttachmentService;
 use App\Services\Email\TicketEmailNotificationService;
 
@@ -17,7 +18,8 @@ class SubmissionController extends Controller
     private const MAX_ATTACHMENTS = 1;
 
     public function __construct(
-        private TicketEmailNotificationService $emailNotifier
+        private TicketEmailNotificationService $emailNotifier,
+        private ApprovalWorkflowService $workflow
     ) {}
 
     /**
@@ -716,6 +718,9 @@ class SubmissionController extends Controller
                     $submission,
                     'submissions'
                 );
+
+            $data['approval_steps'] =
+                $this->workflow->stepsFor($submission);
 
             $data['approval_history'] =
                 $submission->approvals

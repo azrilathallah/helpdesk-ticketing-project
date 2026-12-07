@@ -55,8 +55,8 @@ class ApprovalController extends Controller
             $this->auth->userHasRoleForSubmission($user, $submission, Approver::ROLE_PIC)
             || $submission->approvals()
             ->where('acted_by', $user->id)
-            ->where(function ($q) {
-                $q->where('step', 'PIC_PROCESS')
+            ->where(function ($query) {
+                $query->where('step', 'PIC_PROCESS')
                     ->orWhere('action', 'SOLVED');
             })
             ->exists()

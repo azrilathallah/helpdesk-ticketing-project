@@ -12,7 +12,10 @@ use Illuminate\Support\Facades\Auth;
 
 class ApprovalQueryService
 {
-    public function __construct(private ApprovalAuthorizationService $auth) {}
+    public function __construct(
+        private ApprovalAuthorizationService $auth,
+        private ApprovalWorkflowService $workflow
+    ) {}
 
     public function index()
     {
@@ -95,8 +98,8 @@ class ApprovalQueryService
                 )
                 : $submission->approvals()
                 ->where('acted_by', $currentUser->id)
-                ->where(function ($q) {
-                    $q->where('step', 'PIC_PROCESS')
+                ->where(function ($query) {
+                    $query->where('step', 'PIC_PROCESS')
                         ->orWhere('action', 'SOLVED');
                 })
                 ->exists()
@@ -143,6 +146,7 @@ class ApprovalQueryService
                 );
             }
             $data['attachments'] = SubmissionAttachmentService::present($submission, 'approvals');
+            $data['approval_steps'] = $this->workflow->stepsFor($submission);
             $data['approval_history'] = $submission->approvals
                 ->map(fn(SubmissionApproval $approval) => [
                     'id' => $approval->id,

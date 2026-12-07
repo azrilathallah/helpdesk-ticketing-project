@@ -19,6 +19,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import StatusBadge from "../../components/StatusBadge";
+import ApprovalStepper from "../../components/ApprovalStepper";
 
 function formatDate(date) {
   if (!date) return "-";
@@ -523,7 +524,10 @@ function SubmissionDetailPage({ id }) {
   };
 
   return (
-    <main className="mx-auto w-full max-w-screen-2xl space-y-5">
+    <main className="mx-auto w-full max-w-screen-2xl space-y-4">
+      {/* Approval Flow Stepper */}
+      <ApprovalStepper steps={submission.approval_steps} />
+
       {/* Detail header */}
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
         <header className="border-b border-slate-100 bg-slate-50/50 p-4 sm:p-6">

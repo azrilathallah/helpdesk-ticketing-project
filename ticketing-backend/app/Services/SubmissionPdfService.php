@@ -259,7 +259,7 @@ class SubmissionPdfService
     private function resolveChoiceGroups(array $form, array $groupMapping): array
     {
         $dbGroups = ChoiceGroup::query()
-            ->with(['options' => fn($q) => $q->orderBy('sort_order')->orderBy('id')])
+            ->with(['options' => fn($query) => $query->orderBy('sort_order')->orderBy('id')])
             ->whereIn('key', array_keys($groupMapping))
             ->get()
             ->keyBy('key');
@@ -269,7 +269,7 @@ class SubmissionPdfService
         foreach ($groupMapping as $key => $field) {
             $rawVal = $form[$field] ?? '';
             $selectedList = is_array($rawVal)
-                ? array_map(fn($v) => strtoupper(trim((string) $v)), $rawVal)
+                ? array_map(fn($value) => strtoupper(trim((string) $value)), $rawVal)
                 : (trim((string) $rawVal) !== '' ? [strtoupper(trim((string) $rawVal))] : []);
 
             $options = [];
@@ -375,7 +375,7 @@ class SubmissionPdfService
     private function findLatest($history, array $steps, array $actions): ?SubmissionApproval
     {
         return $history
-            ->filter(fn(SubmissionApproval $a) => in_array($a->step, $steps, true) && in_array($a->action, $actions, true))
+            ->filter(fn(SubmissionApproval $approval) => in_array($approval->step, $steps, true) && in_array($approval->action, $actions, true))
             ->last();
     }
 
