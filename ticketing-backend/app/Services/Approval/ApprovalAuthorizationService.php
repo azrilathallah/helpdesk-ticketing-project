@@ -233,12 +233,69 @@ class ApprovalAuthorizationService
             return $this->userHasSupportPicRole($submission, $entries);
         }
 
+        if ($formKey === 'material' && $targetRole === Approver::ROLE_PIC) {
+            return $this->userHasMaterialPicRole($submission, $entries);
+        }
+
         return $entries->contains(function (Approver $entry) use ($formKey, $targetRole) {
             $entryFormKey = strtolower(trim((string) $entry->form_key));
             $entryRole = strtoupper(trim((string) $entry->role));
 
             return $entryRole === $targetRole
                 && in_array($entryFormKey, [$formKey, '*'], true);
+        });
+    }
+
+    public function submissionMaterialType(Submission $submission): string
+    {
+        return strtoupper(
+            trim((string) (($submission->form_data ?? [])['materialType'] ?? ''))
+        );
+    }
+
+    public function approverMatchesMaterialType(Approver $entry, string $materialType): bool
+    {
+        if ($materialType === '') {
+            return true;
+        }
+
+        $rawModule = strtoupper(trim((string) ($entry->module ?? '')));
+
+        if ($rawModule === '') {
+            return false;
+        }
+
+        if ($rawModule === '*') {
+            return true;
+        }
+
+        $allowedTypes = array_filter(
+            array_map('trim', explode(',', $rawModule)),
+            fn(string $item) => $item !== ''
+        );
+
+        return in_array($materialType, $allowedTypes, true)
+            || in_array('*', $allowedTypes, true);
+    }
+
+    public function userHasMaterialPicRole(
+        Submission $submission,
+        Collection $entries
+    ): bool {
+        $materialType = $this->submissionMaterialType($submission);
+
+        return $entries->contains(function (Approver $entry) use ($materialType) {
+            $entryFormKey = strtolower(trim((string) $entry->form_key));
+            $entryRole = strtoupper(trim((string) $entry->role));
+
+            if (
+                $entryRole !== Approver::ROLE_PIC
+                || !in_array($entryFormKey, ['material', '*'], true)
+            ) {
+                return false;
+            }
+
+            return $this->approverMatchesMaterialType($entry, $materialType);
         });
     }
 

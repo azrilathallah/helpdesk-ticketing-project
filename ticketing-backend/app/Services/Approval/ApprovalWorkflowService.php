@@ -644,6 +644,9 @@ class ApprovalWorkflowService
         $ticketModule = $formKey === 'support'
             ? strtoupper($this->auth->submissionSupportModule($submission))
             : '';
+        $materialType = $formKey === 'material'
+            ? $this->auth->submissionMaterialType($submission)
+            : '';
 
         foreach ($approverTableRoles as $role) {
             $targetRole = strtoupper(trim($role));
@@ -661,6 +664,14 @@ class ApprovalWorkflowService
                     if ($entryModule !== $ticketModule && $entryModule !== '*') {
                         continue;
                     }
+                }
+
+                if (
+                    $formKey === 'material'
+                    && $targetRole === Approver::ROLE_PIC
+                    && !$this->auth->approverMatchesMaterialType($entry, $materialType)
+                ) {
+                    continue;
                 }
 
                 $emailKey = strtolower(trim((string) ($entry->email ?? '')));

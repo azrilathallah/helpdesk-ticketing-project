@@ -233,6 +233,16 @@ class TicketEmailNotificationService
             }
         }
 
+        if ($formKey === 'material' && $targetRole === Approver::ROLE_PIC) {
+            $materialType = $this->auth->submissionMaterialType($submission);
+
+            if ($materialType !== '') {
+                $entries = $entries->filter(
+                    fn(Approver $entry) => $this->auth->approverMatchesMaterialType($entry, $materialType)
+                );
+            }
+        }
+
         return $this->normalizeEmails($entries->pluck('email')->all());
     }
 
