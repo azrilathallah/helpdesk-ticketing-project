@@ -9,7 +9,9 @@ export const materialApproval = {
   getDefaultForm: () => DEFAULT_MATERIAL_FORM,
 
   getMaterialType(submission) {
-    return String(submission?.form_data?.materialType).trim().toUpperCase();
+    return String(submission?.form_data?.materialType ?? "")
+      .trim()
+      .toUpperCase();
   },
 
   getRole(status, materialType) {
@@ -36,24 +38,43 @@ export const materialApproval = {
         ["FILLED", "REFILLED"].includes(item.action),
     );
     if (materialType === "YPRO")
-      return Boolean(String(data.glAccount).trim()) && hasHistory;
-    if (materialType === "ZCOM")
-      return Boolean(String(data.reconAccount).trim()) && hasHistory;
+      return Boolean(String(data.glAccount ?? "").trim()) && hasHistory;
+    if (materialType === "ZCOM") {
+      const hasRecon = Boolean(String(data.reconAccount ?? "").trim());
+      const hasAccAssign = Boolean(
+        String(data.accAssignementGroup ?? "").trim(),
+      );
+      return (hasRecon || hasAccAssign) && hasHistory;
+    }
     return false;
   },
 
   getAccountingPayload(formData, materialType) {
     if (materialType === "YPRO") {
-      const glAccount = String(formData.glAccount).trim();
+      const glAccount = String(formData.glAccount ?? "").trim();
       return glAccount
         ? { payload: { glAccount } }
         : { error: "The GL Account field is required." };
     }
     if (materialType === "ZCOM") {
-      const reconAccount = String(formData.reconAccount).trim();
-      return reconAccount
-        ? { payload: { reconAccount } }
-        : { error: "The Recon Account field is required." };
+      const accAssignementGroup = String(
+        formData.accAssignementGroup ?? "",
+      ).trim();
+      const reconAccount = String(formData.reconAccount ?? "").trim();
+
+      if (!accAssignementGroup && !reconAccount) {
+        return {
+          error:
+            "Please fill at least one of Acct. Assignement Group or Recon Account.",
+        };
+      }
+
+      return {
+        payload: {
+          accAssignementGroup,
+          reconAccount,
+        },
+      };
     }
     return {
       error:
@@ -141,6 +162,16 @@ export function createMaterialActions(context) {
             setActionError(result.error);
             return;
           }
+
+          const confirmed = await showConfirmation({
+            icon: "question",
+            title: "Save Accounting Data?",
+            text: `Are you sure you want to save accounting data for request ${submission.number}?`,
+            confirmButtonText: "Yes, Save",
+            cancelButtonText: "Cancel",
+          });
+
+          if (!confirmed) return;
 
           response = await approvalApi.fillAccounting(
             submission.id,

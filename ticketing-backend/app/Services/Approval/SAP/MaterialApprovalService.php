@@ -42,7 +42,8 @@ class MaterialApprovalService
         if ($type === 'ZCOM') {
             return [
                 'accounting_data' => 'required|array',
-                'accounting_data.reconAccount' => 'required|string|max:100',
+                'accounting_data.accAssignementGroup' => 'nullable|string|max:100',
+                'accounting_data.reconAccount' => 'nullable|string|max:100',
                 'notes' => 'nullable|string|max:1000',
             ];
         }
@@ -76,10 +77,16 @@ class MaterialApprovalService
             return 'This material type does not require approval from the Accounting Head.';
 
         if ($type === 'YPRO' && trim((string) ($data['glAccount'] ?? '')) === '')
-            return 'The GL Account must be filled out by the accounting staff.';
+            return 'The GL Account must be filled.';
 
-        if ($type === 'ZCOM' && trim((string) ($data['reconAccount'] ?? '')) === '')
-            return 'The Recon Account must be filled out by the accounting staff.';
+        if ($type === 'ZCOM') {
+            $hasRecon = trim((string) ($data['reconAccount'] ?? '')) !== '';
+            $hasAccAssign = trim((string) ($data['accAssignementGroup'] ?? '')) !== '';
+
+            if (!$hasRecon && !$hasAccAssign) {
+                return 'At least one of Acct. Assignement Group or Recon Account must be filled.';
+            }
+        }
 
         return null;
     }
@@ -142,7 +149,29 @@ class MaterialApprovalService
         }
 
         $request->validate($rules);
-        $accountingData = $request->input('accounting_data');
+        $type = $this->materialType($submission);
+        $accountingData = $request->input('accounting_data', []);
+
+        if ($type === 'YPRO') {
+            $accountingData = [
+                'glAccount' => trim((string) ($accountingData['glAccount'] ?? '')),
+            ];
+        } elseif ($type === 'ZCOM') {
+            $accAssignementGroup = trim((string) ($accountingData['accAssignementGroup'] ?? ''));
+            $reconAccount = trim((string) ($accountingData['reconAccount'] ?? ''));
+
+            if ($accAssignementGroup === '' && $reconAccount === '') {
+                return response()->json([
+                    'message' => 'Please fill at least one of Acct. Assignement Group or Recon Account.',
+                ], 422);
+            }
+
+            $accountingData = [
+                'accAssignementGroup' => $accAssignementGroup,
+                'reconAccount' => $reconAccount,
+            ];
+        }
+
         $wasRevision = $submission->status === Submission::STATUS_REVISION_ACCOUNTING;
 
         DB::transaction(function () use (

@@ -8,8 +8,8 @@ export const DEFAULT_MATERIAL_FORM = {
 
   industrySector: "I",
   materialType: "",
-  plant: "",
-  salesOrganization: "",
+  plant: [],
+  salesOrganization: [],
   distributionChannel: "",
   storageLocation: "",
   kodeSPMS: "",
@@ -22,7 +22,7 @@ export const DEFAULT_MATERIAL_FORM = {
   genItemCatGroup: "",
   tax: "",
   matlStatisGroup: "",
-  AccAssignementGroup: "",
+  accAssignementGroup: "",
   reconAccount: "",
 
   glAccount: "",
@@ -37,12 +37,16 @@ const inputClass =
 
 function isEditable({ mode, readOnly, approvalRole, field }) {
   if (readOnly) return false;
-  if (mode === "create") return true;
+  if (mode === "create") {
+    return !["accAssignementGroup", "reconAccount", "glAccount"].includes(
+      field,
+    );
+  }
   if (mode === "submission") return false;
   if (mode !== "approval") return false;
 
   if (approvalRole === "accounting") {
-    return ["reconAccount", "glAccount"].includes(field);
+    return ["accAssignementGroup", "reconAccount", "glAccount"].includes(field);
   }
 
   if (approvalRole === "pic") {
@@ -109,9 +113,19 @@ export default function MaterialFormFields({
   const isAccounting = isApprovalMode && approvalRole === "accounting";
 
   // Kondisi berdasarkan Material Type
-  const isZCOM = form.materialType === "ZCOM";
-  const isYPRO = form.materialType === "YPRO";
-  const isYOMV = form.materialType === "YOMV";
+  const normalizedMaterialType = String(form.materialType)
+    .trim()
+    .toUpperCase();
+  const isZCOM = normalizedMaterialType === "ZCOM";
+  const isZINV = normalizedMaterialType === "ZINV";
+  const isYPRO = normalizedMaterialType === "YPRO";
+  const isYOMV = normalizedMaterialType === "YOMV";
+
+  const canEditAccountingZcom = isAccounting && !readOnly;
+  const hasAccAssignment = Boolean(String(form.accAssignementGroup).trim());
+  const hasReconAccount = Boolean(String(form.reconAccount).trim());
+  const requireAccAssignment = canEditAccountingZcom && !hasReconAccount;
+  const requireReconAccount = canEditAccountingZcom && !hasAccAssignment;
 
   let sectionNumber = 0;
 
@@ -195,39 +209,37 @@ export default function MaterialFormFields({
           groupKey="material_plant"
           value={form.plant}
           onChange={(value) => update("plant", value)}
+          checkbox
           required={isCreateMode}
           disabled={!editable("plant")}
         />
 
-        {isZCOM && (
-          <ChoiceGroup
-            label="Sales Organization"
-            groupKey="material_sales_organization"
-            value={form.salesOrganization}
-            onChange={(value) => update("salesOrganization", value)}
-            required={isCreateMode}
-            disabled={!editable("salesOrganization")}
-          />
-        )}
+        <ChoiceGroup
+          label="Sales Organization"
+          groupKey="material_sales_organization"
+          value={form.salesOrganization}
+          onChange={(value) => update("salesOrganization", value)}
+          checkbox
+          required={isCreateMode && isZCOM}
+          disabled={!editable("salesOrganization")}
+        />
 
-        {isZCOM && (
-          <ChoiceGroup
-            label="Distribution Channel"
-            groupKey="material_distribution_channel"
-            value={form.distributionChannel}
-            onChange={(value) => update("distributionChannel", value)}
-            required={isCreateMode}
-            disabled={!editable("distributionChannel")}
-          />
-        )}
+        <ChoiceGroup
+          label="Distribution Channel"
+          groupKey="material_distribution_channel"
+          value={form.distributionChannel}
+          onChange={(value) => update("distributionChannel", value)}
+          required={isCreateMode && isZCOM}
+          disabled={!editable("distributionChannel")}
+        />
 
-        <Field label="Storage Location" required={isCreateMode}>
+        <Field label="Storage Location" required={isCreateMode && isZINV}>
           <input
             type="text"
             className={inputClass}
             value={form.storageLocation}
             onChange={(event) => update("storageLocation", event.target.value)}
-            required={isCreateMode}
+            required={isCreateMode && isZINV}
             disabled={!editable("storageLocation")}
           />
         </Field>
@@ -324,20 +336,29 @@ export default function MaterialFormFields({
             groupKey="material_acc_assignement_group"
             value={form.accAssignementGroup}
             onChange={(value) => update("accAssignementGroup", value)}
-            required={isCreateMode}
+            required={requireAccAssignment}
             disabled={!editable("accAssignementGroup")}
           />
 
-          {isAccounting ? (
-            <Field label="Recon Account" required>
-              <input
-                type="text"
-                className={inputClass}
-                value={form.reconAccount}
-                onChange={(event) => update("reconAccount", event.target.value)}
-                required
-              />
-            </Field>
+          {canEditAccountingZcom ? (
+            <>
+              <Field label="Recon Account" required={requireReconAccount}>
+                <input
+                  type="text"
+                  className={inputClass}
+                  value={form.reconAccount}
+                  onChange={(event) =>
+                    update("reconAccount", event.target.value)
+                  }
+                  required={requireReconAccount}
+                  disabled={!editable("reconAccount")}
+                />
+              </Field>
+              <p className="text-[11px] text-slate-500">
+                Please fill at least one of Acct. Assignement Group or Recon
+                Account (both may be filled).
+              </p>
+            </>
           ) : (
             <ReadOnlyField label="Recon Account" value={form.reconAccount} />
           )}

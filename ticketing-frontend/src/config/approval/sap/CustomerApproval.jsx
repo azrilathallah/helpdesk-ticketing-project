@@ -171,6 +171,16 @@ export function createCustomerActions(context) {
             return;
           }
 
+          const confirmed = await showConfirmation({
+            icon: "question",
+            title: "Save Accounting Data?",
+            text: `Are you sure you want to save accounting data for request ${submission.number}?`,
+            confirmButtonText: "Yes, Save",
+            cancelButtonText: "Cancel",
+          });
+
+          if (!confirmed) return;
+
           response = await approvalApi.fillAccounting(
             submission.id,
             result.payload,
@@ -203,6 +213,16 @@ export function createCustomerActions(context) {
             setActionError(result.error);
             return;
           }
+
+          const confirmed = await showConfirmation({
+            icon: "question",
+            title: "Save Tax Data?",
+            text: `Are you sure you want to save tax data for request ${submission.number}?`,
+            confirmButtonText: "Yes, Save",
+            cancelButtonText: "Cancel",
+          });
+
+          if (!confirmed) return;
 
           response = await approvalApi.fillTax(
             submission.id,

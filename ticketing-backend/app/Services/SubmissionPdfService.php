@@ -159,9 +159,6 @@ class SubmissionPdfService
     private function downloadMaterialPdf(Submission $submission): Response
     {
         $form = $submission->form_data ?? [];
-        if (empty($form['accAssignementGroup']) && !empty($form['AccAssignementGroup'])) {
-            $form['accAssignementGroup'] = $form['AccAssignementGroup'];
-        }
 
         $groupMapping = [
             'material_request_type' => 'requestType',

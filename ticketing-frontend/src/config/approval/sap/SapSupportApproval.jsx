@@ -136,6 +136,16 @@ export function createSapSupportActions(context) {
             return;
           }
 
+          const confirmed = await showConfirmation({
+            icon: "question",
+            title: "Submit Change Request?",
+            text: `Are you sure you want to submit the Change Request Form for request ${submission.number}?`,
+            confirmButtonText: "Yes, Submit",
+            cancelButtonText: "Cancel",
+          });
+
+          if (!confirmed) return;
+
           response = await approvalApi.submitCr(
             submission.id,
             result.payload,

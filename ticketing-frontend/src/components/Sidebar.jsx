@@ -2,6 +2,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { approvalApi } from "../api/approval";
+import { showConfirmation } from "../utils/notification";
 import {
   Plus,
   LayoutDashboard,
@@ -28,6 +29,21 @@ export default function Sidebar() {
   const location = useLocation();
   const [approvalCount, setApprovalCount] = useState(0);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+
+  const handleLogout = async () => {
+    const confirmed = await showConfirmation({
+      icon: "warning",
+      title: "Logout?",
+      text: "Are you sure you want to log out of your account?",
+      confirmButtonText: "Yes, Logout",
+      cancelButtonText: "Cancel",
+      confirmButtonColor: "#dc2626",
+    });
+
+    if (!confirmed) return;
+
+    logout();
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -212,7 +228,7 @@ export default function Sidebar() {
         <div className="border-t border-slate-100 p-3.5">
           <button
             type="button"
-            onClick={logout}
+            onClick={handleLogout}
             className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:outline-none"
           >
             <LogOut className="h-4.5 w-4.5 shrink-0" />
